@@ -31,7 +31,7 @@ svg{display:block}
 .half{position:absolute;top:0;width:var(--W);height:var(--H)}
 .hl{left:0}.hr{left:var(--W)}
 .m .hr{display:none}
-/* extrusion */ .lite .slice:not(.bd):not(:nth-child(3n)){display:none!important}
+/* Android flat sheet */ .sheet,.flatcover{position:absolute;left:0;top:0;width:var(--W);height:var(--H);overflow:hidden;z-index:9;transform-origin:100% 50%;border-radius:7px 0 0 7px}.sheet{background:var(--paper);box-shadow:-3px 0 10px rgba(50,28,5,.35)}.flatcover{display:flex;flex-direction:column;align-items:center;padding-top:24%;color:#3d0814}.flatcover b{font-size:84px;line-height:1.3;font-weight:800}.flatcover span{font-size:34px;font-weight:600} /* extrusion */ .lite .slice:not(.bd):not(:nth-child(3n)){display:none!important}
 .slice{position:absolute;left:0;top:0;width:var(--W);height:var(--H);border-radius:7px 0 0 7px;display:none}
 .d3 .slice{display:block}
 .slice.bd{inset:auto;left:-12px;top:-12px;width:calc(var(--W) + 20px);height:calc(var(--H) + 24px);border-radius:15px 5px 5px 15px;background:var(--lea2)}
@@ -348,7 +348,7 @@ h2:focus{outline:0}
 .sub{width:100%;min-height:46px;margin-top:8px;border:1.5px solid var(--pr);border-radius:3px;font-weight:600;font-size:16px;line-height:1.7}
 </style>
 <!-- التصميم والبرمجة: أ. خالد العتيبي @kalruwais7 — github.com/kalruwais7/daftar-2027 -->
-<script src="config.js?v=7"></script><script src="sync.js?v=7"></script>
+<script src="config.js?v=8"></script><script src="sync.js?v=8"></script>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="دفتر ٢٠٢٧">
 </head>
 <body data-c="green">
@@ -642,7 +642,11 @@ function leaf(L,Rr){const c=$('#leaf');c.innerHTML='';c.style.left=W+'px';const 
   const k=Math.sin(Math.PI*t);$('#cl').style.opacity=t<.5?.75*k:.35*k;$('#cr').style.opacity=t>.5?.75*k:.2*k};
  set.move=is=>{is.forEach(i=>{const m=document.createElement('div');m.className='mtab p3';const b=tabs[i],y=b.style.top;for(const sd of['lf','rt']){const s=document.createElement('span');s.className='tab '+sd;s.textContent=SEC[i];s.style.setProperty('--tc',`var(--t${i})`);s.style.top=y;if(sd==='lf')s.style.left='-80px';else{s.style.left='-18px';s.style.transform='rotateY(180deg)'}m.append(s);if(sd==='rt'){s.style.transformOrigin='18px 50%'}}c.append(m);mv.push(m)})};
  return set}
-function run(ms,f,done){if(RM.matches||document.hidden){f(1);done();return}let t0,r;const h={f,done,stop(){cancelAnimationFrame(r)}};busy=Object.assign(busy||{},h);const tick=n=>{t0??=n;const t=Math.min(1,(n-t0)/ms);f(t);if(t<1)r=requestAnimationFrame(tick);else done()};r=requestAnimationFrame(tick)}
+/* Android: one flat sheet closing towards the spine, no 3D at all */
+function sheet(el,fwd,ms){$$('.sheet').forEach(e=>e.remove());if(RM.matches||document.hidden)return;const d=document.createElement('div');d.className='sheet';d.inert=true;d.append(el);$('#left').append(d);
+ const a=d.animate(fwd?[{transform:'scaleX(1)'},{transform:'scaleX(0)'}]:[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:ms,easing:'cubic-bezier(.45,.05,.4,1)',fill:'both'});a.onfinish=()=>d.remove()}
+const still=pg=>{const k=pg.cloneNode(true);$$('textarea',pg).forEach((t,i)=>$$('textarea',k)[i].value=t.value);$$('[id]',k).forEach(e=>e.removeAttribute('id'));return k};
+function run(ms,f,done){if(RM.matches||document.hidden||LITE&&mob){f(1);done();return}let t0,r;const h={f,done,stop(){cancelAnimationFrame(r)}};busy=Object.assign(busy||{},h);const tick=n=>{t0??=n;const t=Math.min(1,(n-t0)/ms);f(t);if(t<1)r=requestAnimationFrame(tick);else done()};r=requestAnimationFrame(tick)}
 function finish(){if(busy&&busy.done){const b=busy;b.stop();b.f(1);b.done()}}
 const live=()=>({L:$('.page',PL_),R:$('.page',PR_)});
 function put(pg){PL_.replaceChildren(pg.L);if(pg.R)PR_.replaceChildren(pg.R);$('#left').inert=$('#right3').inert=!open}
@@ -651,6 +655,7 @@ function go(v,force){if(!open)return;clearTimeout(rf);finish();v={s:v.s,n:clamp(
  const a=ord(V),b=ord(v);if(a===b&&!force){V=v;return}
  const ae=document.activeElement,fk=ae&&ae!==B&&ae.dataset.a&&ae.matches(':focus-visible')?ae.dataset.a:'';if(ae&&ae!==B)ae.blur();clearTimeout(rf);
  const fwd=b>a,old=live(),ps=V.s;$$('.bd-y',book).forEach(e=>e._st=e.scrollTop);V=v;const nw=both(v);
+ if(LITE&&mob){const k=still(fwd?old.L:nw.L);put(nw);setTabs(v.s);sheet(k,fwd,340);return}
  let set,g;
  if(mob){set=fwd?leaf(old.L,null):leaf(nw.L,null);if(fwd)PL_.replaceChildren(nw.L)}
  else if(fwd){set=leaf(old.L,nw.R);PL_.replaceChildren(nw.L)}else{set=leaf(nw.L,old.R);PR_.replaceChildren(nw.R)}
@@ -663,7 +668,7 @@ function openBook(to){if(open||busy)return;if(!S.name||!S.color){card('me');retu
  V={s:0,n:start(),l:0};open=true;layout();const pg=both(V);PL_.replaceChildren(pg.L);PR_.replaceChildren();rv('hidden');
  const ti=node(`<div class="page L ttl"><p>دفتر</p><h1>${esc(S.name)}</h1><b>٢٠٢٧</b></div>`);$('#meas').append(ti);const h=$('h1',ti);let f=42;while(h.offsetWidth>W*.8&&f>16)h.style.fontSize=--f+'px';
  const lf=leaf(ti,pg.R||null);ti.remove();flat(false);busy={lf};$('#hint').style.opacity=0;$('#pen').style.opacity=0;
- run(2000,pose,()=>{busy=null;$('#leaf').innerHTML='';rv('');flat(true);$('#cl').style.opacity=$('#cr').style.opacity=0;put(pg);cover.tabIndex=-1;lock(false);tabs[0].focus({preventScroll:true});B.classList.add('open');if(to>0&&to<NT())act.tab(to)})}
+ run(2000,pose,()=>{busy=null;$('#leaf').innerHTML='';rv('');flat(true);$('#cl').style.opacity=$('#cr').style.opacity=0;put(pg);cover.tabIndex=-1;lock(false);tabs[0].focus({preventScroll:true});B.classList.add('open');if(LITE&&mob&&!RM.matches){const k=node(`<div class="lea flatcover"><b>٢٠٢٧</b><span>${esc(S.name)}</span></div>`);book.animate([{transform:'scale(.6) rotate(-10deg)'},{transform:'none'}],{duration:420,easing:'ease-out'});setTimeout(()=>{if(!open)return;k.remove();sheet(k,true,480)},420);$('#left').append(k)}if(to>0&&to<NT())act.tab(to)})}
 let shut=false;/* closed by hand: do not open by itself again */
 function closeBook(){finish();if(!open)return;shut=true;const pg=live();B.classList.remove('open');open=false;document.activeElement?.blur();clearTimeout(rf);layout();
  const ti=node(`<div class="page L ttl"><p>دفتر</p><h1>${esc(S.name)}</h1><b>٢٠٢٧</b></div>`);const lf=leaf(ti,pg.R||null);rv('hidden');flat(false);coverName();busy={lf};
