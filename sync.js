@@ -1,6 +1,10 @@
 /* Keeps the notebook the same on all of Nouf's devices, through her own Supabase project (config.js).
    The notebook already knows how to merge two devices; it asks for a store through window.claude.use.
    This file is that store: one table, one row per document, each person sees only their own rows. */
+/* A notebook left open for days picks up a new version by itself, when it comes back to the front and nobody is typing. */
+(()=>{const me=(document.currentScript?.src.match(/v=(\d+)/)||[])[1];if(!me)return;let at=Date.now();
+document.addEventListener('visibilitychange',async()=>{if(document.hidden||Date.now()-at<6e4)return;at=Date.now();
+ try{const v=(await(await fetch('version.txt',{cache:'no-store'})).text()).trim();if(/^\d+$/.test(v)&&+v>+me&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'')&&!document.getElementById('sy'))location.reload()}catch(_){}})})();
 (()=>{
 const C=window.DAFTAR_SYNC||{};if(window.claude||!C.url||!C.key)return;
 const U=C.url.replace(/\/+$/,''),AK='daftar2027-auth',T=U+'/rest/v1/daftar_docs';
