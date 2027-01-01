@@ -359,7 +359,7 @@ h2:focus{outline:0}
   <div id="shadow"></div>
   <div id="bl" class="board bl lea"></div>
   <div id="sl" class="p3"></div>
-  <div id="flags" class="p3" dir="rtl"><button class="flag go" data-a="appt">موعد مهم</button><button class="flag lea" data-a="sv" aria-live="polite"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 8.500l3.500 3.500 7.500-8"/></svg><span>احفظ</span></button><button class="flag lea" data-a="shut">سكّر<span class="lg"> الدفتر</span></button><button class="flag lea" data-a="me"><span class="sm">الإعدادات</span><span class="lg">إعدادات الدفتر</span></button></div>
+  <div id="flags" class="p3" dir="rtl"><button class="flag go" data-a="appt">موعد مهم</button><button class="flag lea" data-a="sv" aria-live="polite"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 8.500l3.500 3.500 7.500-8"/></svg><span>احفظ</span></button><button class="flag lea" data-a="shut">سكّر<span class="lg">&nbsp;الدفتر</span></button><button class="flag lea" data-a="me"><span class="sm">الإعدادات</span><span class="lg">إعدادات الدفتر</span></button></div>
   <div id="right" class="half hr"><div class="board br lea" style="left:0"></div></div>
   <div id="tabs" class="p3" dir="rtl"></div>
   <div id="right3" class="half hr"><div id="str" class="half" style="left:0;border-radius:0 7px 7px 0;background:var(--paper)"></div><div id="pr" class="half" style="left:0"></div><div id="cr" class="cast" style="background:linear-gradient(to right,rgba(50,28,5,.6),rgba(50,28,5,.12) 70%,transparent)"></div></div>
@@ -517,9 +517,9 @@ const R=[
   HR.forEach(h=>(d.h[h]||'').trim()&&L.push(`<div><em>${ar(hl(h)[0])} ${hl(h)[1]}</em>${esc(d.h[h])}</div>`));
   d.n.split('\n').filter(x=>x.trim()).forEach(x=>L.push(`<div>${esc(x)}</div>`));
   return `<button class="wd${i>4?' fs':''}${n===td?' td':''}" data-a="day:${n}" aria-label="${long(n)}"><div class="c1"><b>${WD[i]}</b><span class="wn">${ar(p.d)}</span>${S.isl?`<small>${ar(hij(n).d)} ${HM[hij(n).m-1]}</small>`:''}</div><div class="wl">${L.join('')||(side==='R'&&!i?'<div class="hw">المس اليوم عشان تكتب فيه</div>':'')}</div></button>`};
- const up=sorted().filter(a=>unkey(a.date)>s+6&&unkey(a.date)>=td).slice(0,3);
+ const up=sorted().filter(a=>unkey(a.date)>=s&&unkey(a.date)<=s+6).slice(0,3);
  return page(v,side,side==='R'?hd('الأسبوع',`${ar(a.d)} ${GM[a.m-1]} إلى ${ar(b.d)} ${GM[b.m-1]}`):hd('نهاية الأسبوع',S.isl?`${ar(hij(s+6).d)} ${HM[hij(s+6).m-1]} ${ar(hij(s+6).y)}`:`${ar(b.d)} ${GM[b.m-1]}`),
- `<div class="wk">${r.map(band).join('')}${side==='L'?`<div class="wsum"><h3>جاي بعد هالأسبوع</h3>${up.length?up.map(apRow).join(''):'<p class="tx">ما في مواعيد مهمة بعد هالأسبوع.</p>'}<div class="fill"></div></div>`:''}</div>`)},
+ `<div class="wk">${r.map(band).join('')}${side==='L'?`<div class="wsum"><h3>هالأسبوع</h3>${up.length?up.map(apRow).join(''):'<p class="tx">ما في مواعيد مهمة هالأسبوع.</p>'}<div class="fill"></div></div>`:''}</div>`)},
 /* month */(v,side)=>{const m=mon(v.n),f=D(2027,m,1),dm=D(m===12?2028:2027,m===12?1:m+1,1)-f,o=P(f).w,rows=Math.ceil((o+dm)/7),td=today();
  const h1=hij(f),h2=hij(f+dm-1),hh=S.isl?`${HM[h1.m-1]}${h1.y!==h2.y?' '+ar(h1.y):''} إلى ${HM[h2.m-1]} ${ar(h2.y)}`:mob?ar(2027):'&nbsp;';
  const cell=(r,c)=>{const n=f-o+r*7+c;if(n<f||n>=f+dm)return `<div class="mc off${c>4?' fs':''}"></div>`;const ap=appts(n);
